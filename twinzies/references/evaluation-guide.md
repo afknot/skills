@@ -1,11 +1,46 @@
 # Evaluation guide
 
 ## Table of contents
+0. Running an evaluation
 1. Lens checklists
 2. Accessibility checks to actually run
 3. Severity scale
 4. Confidence labels
 5. findings.json schema
+
+## 0. Running an evaluation
+
+### Reach the product
+Ask what to test if it isn't clear, and use whichever access the user has:
+- **Live URL**: drive a browser (the session's built-in browser by default; check the browser skills available) and actually perform each twin's task. Read pages as text and take screenshots at key moments. Test at a narrow mobile width too if any twin is mobile-first.
+- **Local codebase**: read the source for structure, labels, ARIA, focus handling, color tokens, and copy; run the app if feasible and test it as for a live URL. Treat the repo as read-only. If you run it, copy only what the app needs into a scratch folder outside the repo, and leave out secrets and private data: `.env*`, key and credential files, `data/`, databases, logs and feedback files, `node_modules` and `.git`. Run it with an empty data folder and a clean environment (no real API keys), on a spare port. If something needs a real credential to work, mark that check "not run" rather than borrowing the user's.
+- **Screenshots or Figma**: review the static design. Say which findings are about the design only and can't be confirmed without a working build (focus order, error states, loading behavior).
+
+### Tasks per twin
+Give each twin 2-4 realistic tasks drawn from its goals (for example, "add 40 discs from a haul quickly", "find out whether you already own a title while standing in a store"). Tasks come from the twin, not from the feature list. A feature nobody's twin reaches for is itself a finding.
+
+### Walk each twin through
+For every task, narrate as that twin: what they expect to see, what they try first, where they hesitate, what words they don't understand, what they give up on. Record the concrete step and screen, so every issue is reproducible. Ground reactions in the twin's evidence and vocabulary rather than generic "users might be confused" statements. Then judge with the five lenses below. Accessibility cuts across all five: run the checks in section 2 and map issues to WCAG 2.2.
+
+### Synthesize
+- **Cross-twin patterns**: issues hit by several twins vs. issues only one twin cares about
+- **Tension points**: where fixing it for one twin would hurt another
+- **Open questions**: things the twins can't answer and a real study should (3-5, each with a method and sample)
+- **Confidence** per finding (section 4)
+
+### Deliver
+Save `findings.json` (section 5). Every findings file also carries what it takes to check it with real people, so validation costs the user a paste rather than a project:
+- `real_participants`: how many real people this evaluation drew on (0 for a twins-only run). The report opens with "Built on N real people".
+- `predictions`: the 3 predictions most worth checking, written as falsifiable statements (`research-pairing.md`, "Predict"), favouring major findings that rest on `inferred` or `speculative` evidence.
+- `validation_prompts`: 2-3 ready-to-paste micro-survey or task prompts from `research-pairing.md` section 2 or 3, tailored to the product and the twins' vocabulary, each with when to show it and which prediction it tests.
+
+Render with the library's twin folder; the report shows only the twins named in the findings (`--only` to pick others, `--all` for every twin):
+
+```bash
+python <skill-path>/scripts/build_report.py --twins twinzies-library/twins --findings findings.json --out report.html --title "<Product> twin evaluation"
+```
+
+Publish the report as an artifact when an artifact tool is available, since it's meant to be shared and revisited; otherwise deliver the file. Save the study (tasks, findings, report) in `twinzies-library/products/<product>/` and record the product on each twin's `products_tested`.
 
 ## 1. Lens checklists
 

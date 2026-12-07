@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: update-twin-from-validation
+expected_outcome: |
+  The shelf-checker twin is revised from the validation log through the improvement loop: confirmed traits strengthened, a single contradiction marked contested rather than deleted, surprises added, version bumped, changelog and registry updated, and the user told what changed.
+context:
+  scaffold_script: place-files.sh

@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: reuse-twins-from-library
+expected_outcome: |
+  The existing library twins are matched to a new product (a record-swap site) and reused or forked instead of rebuilt; gaps get new twins only where needed; library files record the new product.
+context:
+  scaffold_script: place-files.sh
