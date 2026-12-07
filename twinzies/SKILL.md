@@ -79,7 +79,7 @@ Then judge the product across five lenses. Read `references/evaluation-guide.md`
 4. **UI and interaction**: controls, states, feedback, forms, navigation, keyboard and touch
 5. **Hierarchy and information architecture**: what draws attention first, grouping, findability
 
-Accessibility cuts across all five. Run real checks where you can (contrast ratios computed, not eyeballed; keyboard-only path; labels, alt text, headings, focus visibility, touch target size, zoom/reflow). Map issues to WCAG 2.2 criteria. If a `design-skills:accessibility-audit` or `a11y-enforcer` skill is available, use it for that part.
+Accessibility cuts across all five. Run real checks where you can (contrast ratios computed, not eyeballed; keyboard-only path; labels, alt text, headings, focus visibility, touch target size, zoom/reflow). Map issues to WCAG 2.2 criteria. For that part, use the companion `twinzies-a11y` skill when it is installed (it shares this library and insight trail); otherwise use another accessibility skill if one is available (for example `design-skills:accessibility-audit` or `a11y-enforcer`). When a twin's problem spans several screens or steps, offer a journey map with the companion `twinzies-journeys` skill.
 
 ### 4. Basic research outputs
 Beyond issue-finding, synthesize like a researcher:
@@ -89,15 +89,20 @@ Beyond issue-finding, synthesize like a researcher:
 - **A confidence note** per finding: *observed* (reproduced in the product), *inferred* (from the twin's evidence), or *speculative*
 
 ### 5. Deliver
-Produce a findings file and an HTML report. Save findings as `findings.json` (schema in `references/evaluation-guide.md`) and render with:
+Produce a findings file and an HTML report. Save findings as `findings.json` (schema in `references/evaluation-guide.md`). Every findings file also carries what it takes to check it with real people, so validation costs the user a paste rather than a project:
+- `real_participants`: how many real people this evaluation drew on (0 for a twins-only run). The report opens with "Built on N real people".
+- `predictions`: the 3 predictions most worth checking, written as falsifiable statements (research-pairing.md, "Predict"), favouring major findings that rest on `inferred` or `speculative` evidence.
+- `validation_prompts`: 2-3 ready-to-paste micro-survey or task prompts from `references/research-pairing.md` section 2 or 3, tailored to the product and the twins' vocabulary, each with when to show it and which prediction it tests.
+
+Render with the library's twin folder; the report shows only the twins named in the findings (`--only` to pick others):
 
 ```bash
-python <skill-path>/scripts/build_report.py --twins twins/<slug> --findings findings.json --out report.html --title "<Product> twin evaluation"
+python <skill-path>/scripts/build_report.py --twins twinzies-library/twins --findings findings.json --out report.html --title "<Product> twin evaluation"
 ```
 
-The report has a summary, a per-twin section, prioritized findings grouped by lens with severity and confidence, and the open-questions list. Publish it as an artifact when an artifact tool is available, since it's meant to be shared and revisited; otherwise deliver the file.
+The report has a "built on" line, a summary, a per-twin section, prioritized findings grouped by lens with severity and confidence, the predictions and prompts to check with real users, and the open-questions list. Publish it as an artifact when an artifact tool is available, since it's meant to be shared and revisited; otherwise deliver the file.
 
-In the chat reply, give the 3-5 highest-impact fixes and where the twins disagreed. Don't recap the method. Then offer the next step: validating the biggest predictions with real users (Mode 3). Save the study (tasks, findings, report) in `twinzies-library/products/<product>/` and record the product on each twin's `products_tested`.
+In the chat reply, give the 3-5 highest-impact fixes and where the twins disagreed. Don't recap the method. Then say how many real people the findings rest on and offer the next step: the ready-to-paste prompts from the report, or a fuller round with real users (Mode 3). Save the study (tasks, findings, report) in `twinzies-library/products/<product>/` and record the product on each twin's `products_tested`.
 
 ## Mode 3: Validate with real users
 Pair the evaluation with a small round of qualitative research so real behavior can confirm or correct the twins. Read `references/research-pairing.md`; it defines the pairing, three methods to offer as options (in-product task prompts and micro-surveys, moderated think-aloud sessions, and an intercept screener with short interviews), and ready-to-use prompts: a twin-match screener, micro-survey copy with triggers, task scenarios, a think-aloud script, opt-in copy and a validation log.
@@ -108,7 +113,7 @@ Tailor the prompts to the product and the twins' own vocabulary, label each with
 After an evaluation or a study, run the improvement loop in `references/library.md`: compare predictions with what was observed, revise the twin files only where the evidence supports it, bump versions, update status, write the changelog, update the registry, and tell the user in two or three lines what changed. Real-user evidence outranks forum evidence, which outranks inference. Propose merging or splitting twins when the evidence says so, and ask before doing it.
 
 ## Mode 5: Studies, insights and decisions
-Every evaluation and study ends by writing a trail in the library from evidence to insight to solution, and by offering the user a decision on each solution. Read `references/studies-and-insights.md` for the data files, how to log a study (participants as pseudonymous IDs only), and the review flow: walk the open solutions most-supported first, ask Do it / Backlog / Dismiss with AskUserQuestion, record each answer with `scripts/lib_decide.py`, then rebuild the dashboard with `scripts/build_dashboard.py` and publish it. Many insights can feed one solution; group them so the user decides once per change, not once per symptom.
+Every evaluation and study ends by writing a trail in the library from evidence to insight to solution, and by offering the user a decision on each solution. Read `references/studies-and-insights.md` for the data files, how to log a study (participants as pseudonymous IDs only), and the review flow: walk the open solutions most-supported first, ask Do it / Test first / Backlog / Dismiss with AskUserQuestion (Test first when the solution rests only on twins), record each answer with `scripts/lib_decide.py`, then rebuild the dashboard with `scripts/build_dashboard.py` and publish it. Many insights can feed one solution; group them so the user decides once per change, not once per symptom.
 
 The user can also paste prompts from the broad-to-specific research ladder in `assets/playbook.json` (also shown on the dashboard's Research prompts tab). Treat those prompts as the entry points to the modes above.
 

@@ -1,11 +1,13 @@
 ---
 name: twinzies-journeys
-description: Create customer and user journey maps (and optional service blueprints) grounded in evidence, from Twinzies personas, research notes, support tickets, analytics, forum discussion or a described flow. Use whenever the user asks for a journey map, experience map, user flow with emotions, service blueprint, "map the experience", touchpoints and pain points, moments of truth, or wants to see where a persona struggles across a whole process (not just one screen), even if they never say "journey". Produces a self-contained HTML map with an emotion curve, a structured JSON file, exports for FigJam, MURAL and Miro, and insights ready to log in the Twinzies library.
+description: Evidence-based customer or user journey maps and service blueprints from Twinzies twins, research notes, tickets or a described flow, with an emotion curve and FigJam, MURAL and Miro exports. Companion to twinzies.
 ---
 
 # Twinzies Journeys
 
 Turn evidence about what a person does, thinks and feels over time into a journey map the team can act on. This is a companion to the **twinzies** skill: it reads twins from the library, and writes its insights back into the same evidence → insight → solution trail.
+
+**Use it for** a journey map, experience map, user flow with emotions, service blueprint, "map the experience", touchpoints and pain points, moments of truth, or seeing where a persona struggles across a whole process rather than one screen, even when the user never says "journey". Produces a self-contained HTML map, a JSON file, board exports and insights ready to log in the Twinzies library.
 
 A journey map shows one person's path through one goal. It is only as good as its evidence, so every stage must say where its claims came from and how sure we are. Twin-based maps are **hypotheses**; the output says so and lists what real users should confirm.
 

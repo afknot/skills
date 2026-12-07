@@ -6,9 +6,9 @@
 <title>__TITLE__</title>
 <style>
 :root{--bg:#f6f5f1;--panel:#fff;--fg:#1c1b19;--muted:#5d5a53;--line:#e2ded6;--accent:#2d5b4f;--accent-fg:#fff;--accent-soft:#e3efea;
---proposed:#6b4aa8;--accepted:#1f6f4a;--backlog:#9a5d00;--dismissed:#6b6b6b;--done:#1b5f8f;--major:#a3281f;--minor:#8a6a00;--polish:#46606b;--focus:#1b5f8f}
+--proposed:#6b4aa8;--accepted:#1f6f4a;--backlog:#9a5d00;--test-first:#8a3f8f;--dismissed:#6b6b6b;--done:#1b5f8f;--major:#a3281f;--minor:#8a6a00;--polish:#46606b;--focus:#1b5f8f}
 @media (prefers-color-scheme:dark){:root{--bg:#161513;--panel:#201f1c;--fg:#efece6;--muted:#aaa59b;--line:#38352f;--accent:#7fc0ad;--accent-fg:#10201b;--accent-soft:#22332e;
---proposed:#b79af0;--accepted:#6fcf9f;--backlog:#e8b25c;--dismissed:#a0a0a0;--done:#7cc0ee;--major:#f08a80;--minor:#e0cf6a;--polish:#9bb8c4;--focus:#7cc0ee}}
+--proposed:#b79af0;--accepted:#6fcf9f;--backlog:#e8b25c;--test-first:#e3a2e6;--dismissed:#a0a0a0;--done:#7cc0ee;--major:#f08a80;--minor:#e0cf6a;--polish:#9bb8c4;--focus:#7cc0ee}}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.5 system-ui,-apple-system,Segoe UI,sans-serif}
 header.top{padding:22px 24px 0;max-width:1180px;margin:0 auto}
@@ -30,7 +30,7 @@ input[type=search]{appearance:none;-webkit-appearance:none;background:var(--pane
 .stat{font-size:30px;font-weight:650;line-height:1.1}.statlabel{color:var(--muted);font-size:13px}
 .pill{display:inline-block;border:1px solid var(--line);border-radius:999px;padding:0 9px;font-size:12px;color:var(--muted);white-space:nowrap}
 .pill.st-hypothesis{color:var(--backlog);border-color:var(--backlog)}.pill.st-corroborated{color:var(--done);border-color:var(--done)}.pill.st-validated{color:var(--accepted);border-color:var(--accepted)}.pill.st-retired{color:var(--dismissed);border-color:var(--dismissed)}
-.pill.s-proposed{color:var(--proposed);border-color:var(--proposed)}.pill.s-accepted{color:var(--accepted);border-color:var(--accepted)}.pill.s-backlog{color:var(--backlog);border-color:var(--backlog)}.pill.s-dismissed{color:var(--dismissed);border-color:var(--dismissed)}.pill.s-done{color:var(--done);border-color:var(--done)}
+.pill.s-proposed{color:var(--proposed);border-color:var(--proposed)}.pill.s-accepted{color:var(--accepted);border-color:var(--accepted)}.pill.s-backlog{color:var(--backlog);border-color:var(--backlog)}.pill.s-test-first{color:var(--test-first);border-color:var(--test-first)}.pill.s-dismissed{color:var(--dismissed);border-color:var(--dismissed)}.pill.s-done{color:var(--done);border-color:var(--done)}
 .pill.sev-major{color:var(--major);border-color:var(--major)}.pill.sev-minor{color:var(--minor);border-color:var(--minor)}.pill.sev-blocker{color:var(--major);border-color:var(--major)}.pill.sev-polish{color:var(--polish);border-color:var(--polish)}
 .avatar{width:100%;max-width:240px;margin:0 auto 6px}.avatar svg{width:100%;height:auto;display:block;--ink:var(--fg);--paper:var(--panel);--accent:var(--accent)}.avatar.big{max-width:300px;float:right;margin:0 0 8px 16px}@media (max-width:640px){.avatar.big{float:none;margin:0 auto 8px}}.muted{color:var(--muted)}.small{font-size:13px}
 .row{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
@@ -84,7 +84,7 @@ const insights = () => D.insights.filter(i=>{const st=byId(D.studies,i.study);re
 const solutions = () => D.solutions.filter(s=>inProd(s.product));
 const studies = () => D.studies.filter(s=>inProd(s.product));
 const pill = (txt,cls) => `<span class="pill ${cls||''}">${esc(txt)}</span>`;
-const STATUS_LABEL = {proposed:'Proposed',accepted:'Do it',backlog:'Backlog',dismissed:'Dismissed',done:'Done'};
+const STATUS_LABEL = {proposed:'Proposed',accepted:'Do it','test-first':'Test first',backlog:'Backlog',dismissed:'Dismissed',done:'Done'};
 const sPill = s => pill(STATUS_LABEL[s]||s,'s-'+s);
 const evCount = ids => { const e=ids.map(i=>byId(D.evidence,i)).filter(Boolean); const c=t=>e.filter(x=>x.type===t).length; return {pub:c('public'),fp:c('first-party'),obs:c('product-observed')+c('study'),total:e.length}; };
 
@@ -120,7 +120,8 @@ function overview(){
   <h4>Twin status</h4><div class="row">${['hypothesis','corroborated','validated','retired'].map(s=>pill(cnt(tw,t=>t.status===s)+' '+s,'st-'+s)).join('')}</div>
   <p class="muted small">A twin is a hypothesis until real users or your own data back it up.</p>
   <h4>Needs your decision</h4>
-  <div class="note">In your Claude session, say <strong>“Use Twinzies. Review and decide on solutions.”</strong> and choose Do it, Dismiss or Backlog for each.</div>
+  <div class="note">In your Claude session, say <strong>“Use Twinzies. Review and decide on solutions.”</strong> and choose Do it, Test first, Backlog or Dismiss for each.</div>
+  ${real===0&&studies().length?`<div class="note"><strong>Every decision so far rests on synthetic twins: 0 real participants across ${studies().length} ${studies().length===1?'study':'studies'}.</strong> Choose Test first for changes that rest only on inferred evidence, and use the prompts in each report to check them.</div>`:''}
   ${prop.length?`<div class="grid">${prop.slice(0,6).map(s=>`<button type="button" class="card twin" data-sol="${s.id}"><div class="row">${sPill(s.status)}<span class="idchip">${s.id}</span><span class="pill">${s.insights.length} insights</span></div><h3 style="margin-top:6px">${esc(s.title)}</h3><div class="muted small">Impact ${esc(s.impact)} · effort ${esc(s.effort)}</div></button>`).join('')}</div>`:'<div class="empty">Nothing is waiting. Run an evaluation or log a study to generate new solutions.</div>'}
   <h4>Recent activity</h4>${log.length?`<div class="card">${log.map(l=>`<div class="ev"><span class="idchip">${esc(l.date)}</span>${l.scope?pill(l.scope)+' ':''}${esc(l.text)}</div>`).join('')}</div>`:'<div class="empty">No activity yet.</div>'}`;
 }
@@ -167,7 +168,7 @@ function map(){
   let ins=insights().filter(i=>!q||(i.statement+' '+i.where).toLowerCase().includes(q));
   if(S.status!=='all'){const ids=new Set(sol.filter(s=>s.status===S.status).flatMap(s=>s.insights));ins=ins.filter(i=>ids.has(i.id))}
   if(S.solution){const s=byId(D.solutions,S.solution);if(s)ins=ins.filter(i=>s.insights.includes(i.id))}
-  const fl=['all','proposed','accepted','backlog','dismissed','done'];
+  const fl=['all','proposed','accepted','test-first','backlog','dismissed','done'];
   const head=sol.map(s=>`<th class="dot" scope="col"><button type="button" data-sol="${s.id}" title="${esc(s.title)}" aria-pressed="${S.solution===s.id}" style="border-color:var(--${s.status})">${s.id}</button></th>`).join('');
   const rows=ins.map(i=>{const c=evCount(i.evidence||[]);return `<tr data-ins="${i.id}" class="${S.insight===i.id?'sel':''}"><td><button type="button" class="rowbtn" data-ins="${i.id}"><span class="idchip">${i.id}</span>${esc(i.statement)}</button></td><td>${pill(i.severity,'sev-'+i.severity)}</td><td class="small">${(i.twins||[]).map(t=>esc(shortName(t))).join(', ')}</td><td class="small">${c.pub?c.pub+' public ':''}${c.fp?c.fp+' own-data ':''}${c.obs?c.obs+' observed':''}${c.total?'':'<span class="muted">none</span>'}</td>${sol.map(s=>`<td class="dot">${s.insights.includes(i.id)?`<span class="dotmark" role="img" aria-label="feeds ${s.id}"></span>`:''}</td>`).join('')}</tr>`}).join('');
   return `<h2>Insight map</h2><p class="muted">Each row is an insight with the evidence behind it; each column is a proposed solution. A dot means the insight feeds that solution. Several insights can feed one solution.</p>
@@ -187,7 +188,7 @@ function mapDetail(){
 }
 
 function decisions(){
-  const sol=solutions(), cols=['proposed','accepted','backlog','dismissed','done'];
+  const sol=solutions(), cols=['proposed','accepted','test-first','backlog','dismissed','done'];
   return `<h2>Decisions</h2><div class="note">Decide in your Claude session: “Use Twinzies. Review and decide on solutions.” Claude asks for each one, saves your choice and a note, and rebuilds this page.</div>
   <div class="kan">${cols.map(c=>{const items=sol.filter(s=>s.status===c).sort((a,b)=>b.insights.length-a.insights.length);return `<section aria-label="${STATUS_LABEL[c]}"><h3><span>${STATUS_LABEL[c]}</span>${pill(items.length)}</h3>${items.map(s=>`<button type="button" class="card twin" data-sol="${s.id}"><div class="row"><span class="idchip">${s.id}</span>${pill(s.insights.length+' insights')}</div><div style="margin-top:6px"><strong>${esc(s.title)}</strong></div><div class="small muted">impact ${esc(s.impact)} · effort ${esc(s.effort)}${s.decided?' · '+esc(s.decided):''}</div>${s.note?`<div class="small" style="margin-top:4px">${esc(s.note)}</div>`:''}</button>`).join('')||'<div class="empty small">None</div>'}</section>`}).join('')}</div>`;
 }

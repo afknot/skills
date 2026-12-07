@@ -27,7 +27,7 @@ Many evidence items can support one insight, and **many insights can feed one so
 **solutions.json**: list of
 `{id, title, detail, insights[], effort (S/M/L), impact (high/medium/low), status, product, decided, note}`
 - A solution is a change to the product. Group insights that one change would resolve into one solution, rather than one solution per insight. Give each solution an impact based on how many twins and insights it serves, and an honest effort size.
-- `status`: `proposed`, `accepted` (the user chose "Do it"), `backlog`, `dismissed`, `done`.
+- `status`: `proposed`, `accepted` (the user chose "Do it"), `test-first` (check with real users before building), `backlog`, `dismissed`, `done`.
 
 ## Logging a study (after an evaluation or research round)
 1. Add or update the study record (method, date, participants as pseudonymous IDs matched to twins, not-run list).
@@ -41,10 +41,11 @@ Many evidence items can support one insight, and **many insights can feed one so
 ## Review and decide (in the Claude session)
 When the user asks to review (or right after an evaluation or study), walk through the open solutions, most-supported first (most insights, then highest impact):
 1. Show the solution in two or three lines: what it is, which insights feed it and how strongly they are evidenced, which twins it serves, impact and effort.
-2. Ask with AskUserQuestion, up to four solutions per call, one question each with these options: **Do it**, **Backlog**, **Dismiss**. Put the recommended one first with "(Recommended)" only when the evidence clearly points that way. The user can always type a note or a different answer, so invite a reason for a dismissal; it prevents the same idea resurfacing.
-3. Record each answer with `lib_decide.py` (`accepted` for Do it). Save the note.
-4. For anything accepted, offer the next step in one line (draft the change, make a task list, or hand off to a build session). Do not start changing the product's code unless the user asks.
-5. Rebuild the dashboard. Dismissed solutions keep their insights, which still count as evidence for the twins.
+2. Say how much of the support is real: count the `study` and `first-party` evidence behind the solution's insights. If there is none (twins and product observations only) and the change is not a plain bug, say so in the solution's lines.
+3. Ask with AskUserQuestion, up to four solutions per call, one question each with these options: **Do it**, **Test first**, **Backlog**, **Dismiss**. Test first means "check the prediction with real users before building"; recommend it when the solution rests only on `inferred` or `speculative` insights with no real-user or first-party evidence. Recommend Do it for observed defects (broken links, crashes, contrast failures) where real users add nothing. Put the recommended one first with "(Recommended)" only when the evidence clearly points that way. The user can always type a note or a different answer, so invite a reason for a dismissal; it prevents the same idea resurfacing.
+4. Record each answer with `lib_decide.py` (`accepted` for Do it, `test-first` for Test first). Save the note. For Test first, hand the user the matching prediction and prompt from the report and add the prediction to the next validation log.
+5. For anything accepted, offer the next step in one line (draft the change, make a task list, or hand off to a build session). Do not start changing the product's code unless the user asks.
+6. Rebuild the dashboard. Dismissed solutions keep their insights, which still count as evidence for the twins.
 
 If the user dismisses a solution but agrees the insight is real, keep the insight; if they dispute the insight itself, mark it `contested` in its statement and note what would settle it.
 

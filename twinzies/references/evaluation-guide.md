@@ -114,11 +114,18 @@ Prioritize by severity, then by how many twins are affected.
   "open_questions": [
     {"question": "Do collectors want barcode scan or manual search first?", "method": "5-person moderated test", "why": "Twins disagree"}
   ],
+  "real_participants": 0,
+  "predictions": [
+    {"prediction": "Collectors with 20+ items to enter will abandon manual add", "twins": ["sealed-shelf-curator"], "finding": "F1", "check": "in-product prompt after an abandoned add"}
+  ],
+  "validation_prompts": [
+    {"prompt": "Looks like that didn't finish. What were you trying to do?", "trigger": "after leaving the add form with unsaved items", "tests": "F1"}
+  ],
   "limits": "Twins reflect vocal online communities and are hypotheses, not data from real users."
 }
 ```
 
-`lens` is one of: functionality, language, visual, ui, hierarchy. `wcag` entries are criterion strings like `"1.4.3"`.
+`real_participants`, `predictions` (3) and `validation_prompts` (2-3) are expected on every evaluation; see SKILL.md Mode 2, Deliver. `lens` is one of: functionality, language, visual, ui, hierarchy. `wcag` entries are criterion strings like `"1.4.3"`.
 
 
 ## Lens: misuse (optional)

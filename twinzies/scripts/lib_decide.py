@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Record decisions and keep the Twinzies library consistent.
 
-  python lib_decide.py LIB decide S1 --status accepted|backlog|dismissed|done|proposed [--note "why"]
+  python lib_decide.py LIB decide S1 --status accepted|test-first|backlog|dismissed|done|proposed [--note "why"]
   python lib_decide.py LIB check
 
 `decide` updates data/solutions.json (status, decided date, note) and appends a line to changelog.md.
@@ -11,7 +11,8 @@ Standard library only.
 import argparse, json, sys, datetime
 from pathlib import Path
 
-STATUSES = {"proposed", "accepted", "backlog", "dismissed", "done"}
+STATUSES = {"proposed", "accepted", "test-first", "backlog", "dismissed", "done"}
+# test-first: the user wants real-user evidence before building (see research-pairing.md)
 
 
 def load(p, default):
