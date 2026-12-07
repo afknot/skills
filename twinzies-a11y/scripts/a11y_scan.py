@@ -132,8 +132,14 @@ def scan(path):
     p = P(); p.feed(open(path, encoding="utf-8", errors="replace").read()); return p.finish()
 
 if __name__ == "__main__":
-    if len(sys.argv) < 2: sys.exit(__doc__)
-    fs = scan(sys.argv[1]); out = sys.argv[sys.argv.index("--out") + 1] if "--out" in sys.argv else None
+    args = sys.argv[1:]
+    if not args or args[0] in ("-h", "--help"):
+        print(__doc__); sys.exit(0 if args else 2)
+    if "--out" in args and args.index("--out") + 1 >= len(args):
+        sys.exit("--out needs a file path, e.g. --out scan.json")
+    if not os.path.isfile(args[0]):
+        sys.exit(f"No such file: {args[0]}. Pass an .html file to scan.")
+    fs = scan(args[0]); out = args[args.index("--out") + 1] if "--out" in args else None
     seen = set(); uniq = []
     for f in fs:
         k = (f["title"], f["detail"], f["element"])

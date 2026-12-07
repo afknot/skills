@@ -2,7 +2,10 @@
 """Render a Twinzies evaluation report (single self-contained HTML file).
 
 Usage:
-  python build_report.py --twins twins/<slug> --findings findings.json --out report.html [--title "..."]
+  python build_report.py --twins <library>/twins --findings findings.json --out report.html [--title "..."] [--only id1,id2]
+
+By default only the twins named in findings.json (twin_notes and findings) are shown, so the
+whole library folder can be passed. --only overrides that; --all shows every twin in the folder.
 
 Twin files are markdown with simple YAML frontmatter (see references/persona-schema.md).
 Only the standard library is used. Every interactive control is styled explicitly.
@@ -71,6 +74,13 @@ def load_twins(folder):
     return twins
 
 
+def referenced_twins(data):
+    ids = [n.get("twin_id") for n in data.get("twin_notes", [])]
+    for f in data.get("findings", []):
+        ids += f.get("twins", [])
+    return list(dict.fromkeys(i for i in ids if i))
+
+
 def render_list(items):
     if not items:
         return ""
@@ -112,7 +122,7 @@ def render_finding(f, twin_names):
     return f"""
 <article class="card finding sev-{sev}" data-sev="{sev}" data-lens="{esc(f.get('lens'))}">
   <header>
-    <h4><span class="fid">{esc(f.get('id'))}</span> {esc(f.get('title'))}</h4>
+    <h3><span class="fid">{esc(f.get('id'))}</span> {esc(f.get('title'))}</h3>
     <span class="pill sev-{sev}">{sev}</span>
     <span class="pill">{esc(f.get('confidence'))}</span>
   </header>
@@ -155,6 +165,9 @@ border:1px solid var(--line);border-radius:999px;padding:6px 14px;cursor:pointer
 .filters button:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
 .filters button[aria-pressed=true]{background:var(--accent);color:var(--accent-fg);border-color:var(--accent)}
 .limits{border-left:5px solid var(--polish)}
+.basis{border-left:5px solid var(--major)}.basis.has-real{border-left-color:var(--accent)}
+.basis strong{font-size:17px}
+.prompt{font-size:15px;margin:4px 0}
 a{color:var(--accent)}
 """
 
@@ -189,6 +202,13 @@ def build(twins, data, title):
     parts.append(f"<h1>{esc(title)}</h1><p class='muted'>{esc(data.get('product'))} &middot; {esc(data.get('tested'))}</p>")
     parts.append(f"<p>{esc(data.get('summary'))}</p>")
     parts.append("<p class='muted'>" + " &middot; ".join(f"{counts[s]} {s}" for s in SEV_ORDER) + "</p>")
+    real = int(data.get("real_participants") or 0)
+    if real:
+        basis = (f"<strong>Built on {real} real {'person' if real == 1 else 'people'}</strong> plus synthetic twins.")
+    else:
+        basis = ("<strong>Built on 0 real people.</strong> Every finding below is a prediction from synthetic twins. "
+                 "Check the predictions listed under \u201cCheck with real users\u201d before acting on the big ones.")
+    parts.append(f"<article class='card basis{' has-real' if real else ''}' role='note'><p>{basis}</p></article>")
     if data.get("not_run"):
         parts.append(f"<p class='muted'>Not run: {esc(', '.join(data['not_run']))}</p>")
 
@@ -203,6 +223,20 @@ def build(twins, data, title):
         parts.append("<h2>Tensions between twins</h2>" + render_list(data["tensions"]))
     if data.get("what_works"):
         parts.append("<h2>What works</h2>" + render_list(data["what_works"]))
+    if data.get("predictions") or data.get("validation_prompts"):
+        parts.append("<h2>Check with real users</h2>")
+    if data.get("predictions"):
+        parts.append("<h3>Predictions to confirm or refute</h3>" + "".join(
+            f"<article class='card'><strong>{esc(p.get('prediction'))}</strong>"
+            f"<p class='muted'>{esc(', '.join(names.get(i, i) for i in p.get('twins', [])))}"
+            f"{' &middot; from ' + esc(p.get('finding')) if p.get('finding') else ''}"
+            f"{' &middot; check with: ' + esc(p.get('check')) if p.get('check') else ''}</p></article>"
+            for p in data["predictions"]))
+    if data.get("validation_prompts"):
+        parts.append("<h3>Ready-to-paste prompts</h3>" + "".join(
+            f"<article class='card'><p class='prompt'>{esc(v.get('prompt'))}</p>"
+            f"<p class='muted'>Show: {esc(v.get('trigger'))}{' &middot; tests ' + esc(v.get('tests')) if v.get('tests') else ''}</p></article>"
+            for v in data["validation_prompts"]))
     if data.get("open_questions"):
         parts.append("<h2>Questions for real users</h2>" + "".join(
             f"<article class='card'><strong>{esc(q.get('question'))}</strong>"
@@ -219,11 +253,23 @@ def main():
     ap.add_argument("--findings", required=True, help="findings.json")
     ap.add_argument("--out", required=True)
     ap.add_argument("--title", default="Twinzies evaluation")
+    ap.add_argument("--only", default="", help="comma-separated twin ids to show (default: twins named in findings.json)")
+    ap.add_argument("--all", action="store_true", help="show every twin in the folder")
     a = ap.parse_args()
     twins = load_twins(a.twins)
     if not twins:
         sys.exit(f"No twin files with an 'id' found in {a.twins}")
     data = json.loads(Path(a.findings).read_text(encoding="utf-8"))
+    if not a.all:
+        wanted = [x.strip() for x in a.only.split(",") if x.strip()] or referenced_twins(data)
+        if wanted:
+            known = {t["id"] for t in twins}
+            missing = [w for w in wanted if w not in known]
+            if missing:
+                print(f"Warning: no twin file for {', '.join(missing)} in {a.twins}", file=sys.stderr)
+            twins = [t for t in twins if t["id"] in wanted]
+            if not twins:
+                sys.exit("None of the requested twins were found; check ids or pass --all")
     Path(a.out).write_text(build(twins, data, a.title), encoding="utf-8")
     print(f"Wrote {a.out} ({len(twins)} twins, {len(data.get('findings', []))} findings)")
 

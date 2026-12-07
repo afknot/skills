@@ -4,9 +4,9 @@ Twins are an asset that compounds. A twin built for one product (say, a physical
 
 ## Where it lives
 A folder named `twinzies-library/` that persists between sessions. The cloud workspace is wiped when a session ends, so:
-1. Look in the session's connected folders on the user's computer for an existing `twinzies-library/` (device tools: `get_device_info`, `device_list_dir`). Use it if found.
+1. Look for an existing `twinzies-library/` in the folders this session can reach: the working directory and its parents' siblings, folders the user added or connected, and paths the user mentioned. Use whatever file tools the host offers (plain file and shell tools in Claude Code; device or folder tools in Cowork). Use it if found.
 2. If none exists, create one inside a connected folder (ask which if several are connected, and don't put it inside an app's repo unless the user says so, so it isn't published by accident). If no folder is connected, work in the working directory and tell the user to add a folder, because otherwise the library is lost when the session ends.
-3. Suggest putting it under git. Version history is what lets the user see how a twin changed and why.
+3. **When you create a library, ask once** (AskUserQuestion where available) whether to keep it under git: version history is what lets the user see how a twin changed and why, and undo a bad edit. On yes, `git init` in the library folder and commit the starting files. Record the answer as a `Version control: git` or `Version control: none` line in the library's README.md so you don't ask again. When a library is under git, commit after each study or improvement loop with a one-line message naming the study or twins changed. An existing library with no such line: offer it once, in one line, at the end of the next run.
 
 ```
 twinzies-library/

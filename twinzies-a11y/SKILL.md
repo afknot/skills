@@ -1,11 +1,13 @@
 ---
 name: twinzies-a11y
-description: Conduct accessibility (a11y) audits against WCAG 2.2 for websites, web apps, HTML, codebases, screenshots and designs, combining a static scan, a manual checklist and accessibility-focused personas (keyboard-only, screen reader, low vision and zoom, color blindness, motor and tremor, cognitive and attention, deaf and hard of hearing, vestibular). Use whenever the user asks for an accessibility audit, a11y review, WCAG check, VPAT-style findings, "is this accessible", contrast, keyboard or screen reader testing, or wants prioritized accessibility fixes, even if they do not say "WCAG". Works standalone or with the twinzies skill, and logs findings into the same insight and solution trail.
+description: WCAG 2.2 accessibility audit (a11y review, contrast, keyboard, screen reader) of a site, app, code or design: static scan, checklist and disability personas. Companion to twinzies; logs to its insight trail.
 ---
 
 # Twinzies A11y
 
 Audit a product for accessibility barriers, say honestly what was and was not tested, and hand back prioritized fixes. Companion to **twinzies** (personas and the library) and **twinzies-journeys** (journey maps).
+
+**Use it for** an accessibility audit, a11y review, WCAG check, VPAT-style findings, "is this accessible", contrast, keyboard or screen reader testing, or prioritized accessibility fixes, even when the user doesn't say "WCAG". Personas cover keyboard-only, screen reader, low vision and zoom, color blindness, motor and tremor, cognitive and attention, deaf and hard of hearing, and vestibular needs. Works standalone or with twinzies.
 
 An audit finds barriers. It does not certify conformance. Automated tools see only some problems, and no desk review replaces disabled people using the product. The report says so every time, and never declares a product "accessible", "compliant" or "WCAG conformant".
 

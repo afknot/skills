@@ -1,6 +1,6 @@
 # Twin schema
 
-Each twin is one markdown file: `twins/<domain-slug>/<twin-slug>.md`. YAML frontmatter holds the structured fields (the report builder reads it); the body holds the narrative.
+Each twin is one markdown file: `twinzies-library/twins/<id>.md` (flat; domains live in the `domains` field, not in folders). YAML frontmatter holds the structured fields (the report builder reads it); the body holds the narrative.
 
 ```markdown
 ---
