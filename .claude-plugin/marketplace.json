@@ -1,0 +1,8 @@
+{
+  "name": "twinzies",
+  "owner": { "name": "Alex Robinson" },
+  "description": "Twinzies: synthetic user research you can check.",
+  "plugins": [
+    { "name": "twinzies", "source": "./", "description": "Evidence-based synthetic users for usability, accessibility, journey maps and bad actor testing." }
+  ]
+}
