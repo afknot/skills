@@ -1,0 +1,10 @@
+{
+  "name": "twinzies",
+  "version": "1.0.0",
+  "description": "Find what breaks before your users do: evidence-based synthetic users for usability, accessibility, journey maps and bad actor testing.",
+  "author": { "name": "Alex Robinson", "url": "https://afk.consulting" },
+  "homepage": "https://github.com/afknot/twinzies",
+  "repository": "https://github.com/afknot/twinzies",
+  "license": "MIT",
+  "keywords": ["ux-research", "synthetic-users", "usability-testing", "accessibility", "journey-mapping", "personas"]
+}

@@ -1,4 +1,4 @@
-# Misuse twins: unexpected and malicious use
+# Bad actor twins: unexpected and malicious use
 
 Ordinary twins ask "can my users do their job?". Misuse twins ask "what happens when someone uses this in ways I did not plan for, carelessly, cleverly or in bad faith?". The output is a list of **abuse cases with mitigations**, so the builder can harden the product and write clearer errors. It is a design and threat-modelling aid, not a penetration test.
 
@@ -28,7 +28,7 @@ Twin files add two frontmatter fields: `kind: misuse` and `intent: unintentional
    - *Harm*: to users, the business, or third parties
    - *Likelihood* (low / medium / high) and *impact* (low / medium / high), giving a severity
    - *Mitigation*: concrete and proportionate (validation, rate limits, confirmations, undo, permissions, logging, clearer copy)
-   - *Experience check*: does the mitigation hurt honest users? (A CAPTCHA that blocks a screen-reader user is a failure; see the a11y companion skill.)
+   - *Experience check*: does the mitigation hurt honest users? (A CAPTCHA that blocks a screen-reader user is a failure; see `accessibility-audit.md`.)
 4. **Separate the honest-user fixes** (clearer errors, undo, safer defaults) from **security work** (needs an owner and a real review).
 5. **Log** as a study with `method: misuse walkthrough`, insights per abuse case, and solutions grouped by mitigation, exactly as in `references/studies-and-insights.md`. Then run the decision flow (do it / backlog / dismiss).
 

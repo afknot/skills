@@ -106,7 +106,7 @@ def board(m, bp, path):
     for lane, y, h in boxes: items_.append({"type": "text", "text": lane, "x": PAD, "y": y + 8, "w": LABW - 10, "h": 24, "style": "lane-label"})
     for c in cards: items_.append({"type": "sticky", "text": c["text"], "x": c["x"], "y": c["y"], "w": c["w"], "h": c["h"], "color": c["color"], "lane": c["lane"], "stage": c["stage"] + 1})
     for i in range(n - 1): items_.append({"type": "connector", "from_stage": i + 1, "to_stage": i + 2, "note": "optional arrow between stage headers"})
-    json.dump({"title": m.get("title", ""), "units": "px", "source": "twinzies-journeys", "legend": {k: v for k, v in COLORS.items()}, "items": items_}, open(path, "w"), indent=1)
+    json.dump({"title": m.get("title", ""), "units": "px", "source": "twinzies", "legend": {k: v for k, v in COLORS.items()}, "items": items_}, open(path, "w"), indent=1)
 
 if __name__ == "__main__":
     ap = argparse.ArgumentParser(); ap.add_argument("--in", dest="i", required=True); ap.add_argument("--out-dir", required=True)
